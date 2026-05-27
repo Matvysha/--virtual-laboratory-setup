@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Виртуальная лаборатория: Опыт ХХ трёхфазного трансформатора</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+<h1>⚡ Виртуальная лаборатория: Опыт холостого хода трёхфазного трансформатора</h1>
+<div class="container">
+  <!-- Панель управления -->
+  <div class="panel">
+    <h2>🎛 Управление установкой</h2>
+
+    <div>
+      <label style="color: var(--muted); display:block; margin-bottom:8px;">Схема соединения обмоток (ВН / НН):</label>
+      <div class="scheme-selector">
+        <button class="scheme-btn active" data-scheme="YY">Y / Y</button>
+        <button class="scheme-btn" data-scheme="YD">Y / Δ</button>
+        <button class="scheme-btn" data-scheme="DY">Δ / Y</button>
+      </div>
+    </div>
+
+    <div class="scheme-diagram" id="schemeDiagram"></div>
+
+    <div class="slider-block">
+      <label>Подводимое напряжение U₁л: <span id="uVal">0 В</span></label>
+      <input type="range" id="uSlider" min="0" max="100" value="100" step="1">
+      <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:4px;">
+        <span>0</span><span>0.5·Uном</span><span>Uном</span><span>1.1·Uном</span>
+      </div>
+    </div>
+
+    <div class="warn-box" id="warnBox">
+      ⚠ Внимание! Напряжение превышает номинальное — наблюдается насыщение магнитопровода, резкий рост тока ХХ.
+    </div>
+  </div>
+
+  <!-- Измерения -->
+  <div class="panel">
+    <h2>📟 Измерительные приборы</h2>
+    <div class="displays">
+      <div class="display">
+        <div class="lbl">Линейное U₁л</div>
+        <div class="val" id="d_U1L">0.0</div>
+        <div class="unit">В</div>
+      </div>
+      <div class="display">
+        <div class="lbl">Фазное U₁ф</div>
+        <div class="val" id="d_U1F">0.0</div>
+        <div class="unit">В</div>
+      </div>
+      <div class="display">
+        <div class="lbl">Ваттметр P₀</div>
+        <div class="val" id="d_P0">0.0</div>
+        <div class="unit">Вт</div>
+      </div>
+      <div class="display">
+        <div class="lbl">Ток I₀л</div>
+        <div class="val" id="d_I0L">0.000</div>
+        <div class="unit">А</div>
+      </div>
+      <div class="display">
+        <div class="lbl">Ток I₀ф</div>
+        <div class="val" id="d_I0F">0.000</div>
+        <div class="unit">А</div>
+      </div>
+      <div class="display">
+        <div class="lbl">cos φ₀</div>
+        <div class="val" id="d_cos">0.000</div>
+        <div class="unit">—</div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:20px;">🧮 Расчётные параметры</h2>
+    <div class="calc-grid">
+      <div class="calc-item"><span class="name">R₀ (актив.)</span><span class="value" id="c_R0">— Ом</span></div>
+      <div class="calc-item"><span class="name">X₀ (индукт.)</span><span class="value" id="c_X0">— Ом</span></div>
+      <div class="calc-item"><span class="name">Z₀ (полное)</span><span class="value" id="c_Z0">— Ом</span></div>
+      <div class="calc-item"><span class="name">k (лин.)</span><span class="value" id="c_kL">—</span></div>
+      <div class="calc-item"><span class="name">Iₐ (актив.)</span><span class="value" id="c_Ia">— А</span></div>
+      <div class="calc-item"><span class="name">Iμ (реакт.)</span><span class="value" id="c_Im">— А</span></div>
+    </div>
+  </div>
+
+  <!-- График -->
+  <div class="panel full">
+    <h2>📈 Кривая намагничивания I₀ = f(U₁)</h2>
+    <canvas id="chart" height="320"></canvas>
+    <p style="color:var(--muted); font-size:13px;">
+      Жёлтая точка — текущее значение. Видна нелинейность характеристики из-за насыщения стали при U₁ > Uном.
+    </p>
+  </div>
+
+  <!-- Таблица -->
+  <div class="panel full">
+    <h2>📋 Таблица результатов опыта</h2>
+    <button class="action" id="btnTable">▶ Снять характеристику для всех схем</button>
+    <table id="resultTable">
+      <thead>
+        <tr>
+          <th>Схема</th>
+          <th>U₁л.ном, В</th>
+          <th>U₁ф, В</th>
+          <th>I₀ф, А</th>
+          <th>I₀л, А</th>
+          <th>P₀, Вт</th>
+          <th>R₀, Ом</th>
+          <th>X₀, Ом</th>
+          <th>k (линейн)</th>
+          <th>cos φ₀</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="10" style="color:var(--muted);">Нажмите кнопку для снятия характеристики</td></tr>
+      </tbody>
+    </table>
+
+    <div class="conclusion" id="conclusion">
+      <b>📝 Выводы:</b><br>
+      Запустите опыт для трёх схем, чтобы получить выводы о зависимости потерь в стали от схемы соединения обмоток.
+    </div>
+  </div>
+</div>
+</body>
